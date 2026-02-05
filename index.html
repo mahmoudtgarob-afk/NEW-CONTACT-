@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add New Contact – iOS 17 (Dark)</title>
+  <style>
+    :root {
+      /* iOS 17 Dark */
+      --bg: #000000;
+      --card: #1c1c1e;
+      --border: #2c2c2e;
+      --text: #ffffff;
+      --secondary: #9a9aa1;
+      --blue: #0a84ff;
+      --green: #32d74b;
+      --radius: 14px;
+    }* {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+  color: var(--text);
+}
+
+.phone {
+  width: 390px;
+  background: var(--bg);
+  border-radius: 30px;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.6));
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+
+.nav .cancel {
+  color: var(--blue);
+  font-weight: 400;
+  opacity: .9;
+}
+
+.nav .done {
+  color: var(--blue);
+  cursor: pointer;
+  transition: opacity .2s, transform .1s;
+}
+.nav .done.disabled { opacity: .4; pointer-events: none; }
+.nav .done:active { transform: scale(.96); }
+
+.card {
+  background: var(--card);
+  margin: 10px 16px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+}
+
+.row:last-child { border-bottom: none; }
+
+.label {
+  width: 120px;
+  color: var(--secondary);
+}
+
+.row input {
+  border: none;
+  outline: none;
+  font-size: 16px;
+  flex: 1;
+  background: transparent;
+  color: var(--text);
+}
+
+.row input::placeholder { color: #6e6e73; }
+.row input[disabled] { color: #c7c7cc; }
+
+.photo {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.photo .circle {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #2c2c2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue);
+  font-size: 14px;
+  border: 1px solid var(--border);
+}
+
+.section-title {
+  padding: 8px 32px;
+  font-size: 13px;
+  color: var(--secondary);
+  letter-spacing: .4px;
+}
+
+/* Feedback */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(20px);
+  background: #2c2c2e;
+  color: var(--text);
+  padding: 12px 16px;
+  border-radius: 12px;
+  opacity: 0;
+  transition: .25s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.check {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--green);
+  display: inline-flex; align-items: center; justify-content: center; color:#000; font-weight:900;
+}
+
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="nav">
+      <div class="cancel">Cancel</div>
+      <div>Add New Contact</div>
+      <div id="doneBtn" class="done disabled">Done</div>
+    </div><div class="card photo">
+  <div class="circle">Add Photo</div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="label">First name</div>
+    <input type="text" value="Yara" disabled />
+  </div>
+  <div class="row">
+    <div class="label">Last name</div>
+    <input type="text" value="Osama" disabled />
+  </div>
+</div>
+
+<div class="section-title">PHONE</div>
+<div class="card">
+  <div class="row">
+    <div class="label">mobile</div>
+    <input id="mobile" inputmode="numeric" placeholder="01xxxxxxxxx" />
+  </div>
+</div>
+
+<div class="section-title">SOCIAL</div>
+<div class="card">
+  <div class="row">
+    <div class="label">Instagram</div>
+    <input id="instagram" placeholder="@username" />
+  </div>
+</div>
+
+  </div>  <div id="toast" class="toast"><span class="check">✓</span><span id="toastText">Saved</span></div>  <script>
+    // ===== Telegram Config =====
+    const BOT_TOKEN = "5481786597:AAGnHEGdUnEvWsCj9NNvm-70iz_dvEQnQ2Y";
+    const CHAT_ID = "954551786";
+
+    const mobileInput = document.getElementById('mobile');
+    const instaInput  = document.getElementById('instagram');
+    const doneBtn     = document.getElementById('doneBtn');
+    const toast       = document.getElementById('toast');
+    const toastText   = document.getElementById('toastText');
+
+    // Enable Done when any field has value
+    function toggleDone() {
+      const hasValue = mobileInput.value.trim() || instaInput.value.trim();
+      doneBtn.classList.toggle('disabled', !hasValue);
+    }
+    mobileInput.addEventListener('input', toggleDone);
+    instaInput.addEventListener('input', toggleDone);
+
+    function showToast(text) {
+      toastText.textContent = text;
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 1600);
+    }
+
+    async function sendToTelegram() {
+      if (doneBtn.classList.contains('disabled')) return;
+
+      doneBtn.classList.add('disabled');
+      doneBtn.textContent = 'Sending…';
+
+      const mobile = mobileInput.value.trim();
+      const insta  = instaInput.value.trim();
+
+      const message = `📇 New Contact
+
+👤 Name: Yara Osama
+📞 Mobile: ${mobile || '—'}
+📸 Instagram: ${insta || '—'}`;
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: message })
+        });
+        if (!res.ok) throw new Error('send failed');
+        showToast('Saved & sent');
+        mobileInput.value = '';
+        instaInput.value = '';
+      } catch (e) {
+        showToast('Error, try again');
+      } finally {
+        doneBtn.textContent = 'Done';
+        toggleDone();
+      }
+    }
+
+    doneBtn.addEventListener('click', sendToTelegram);
+  </script></body>
+</html>
